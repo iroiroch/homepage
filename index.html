@@ -134,7 +134,7 @@
      "name": "登録者数や再生回数はリアルタイムですか？",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "「Stats」の数字は、TubeScopeのライブカウンターを表示しています。"
+      "text": "「Stats」の数字は、YouTube公式のデータ（YouTube Data API）を使ったライブカウンターを表示しています。"
      }
     },
     {
@@ -233,6 +233,8 @@ section.s{padding:84px 0}
 .frame{max-width:100%;overflow-x:auto}
 .frame iframe{display:block;max-width:100%;border:0}
 .stat small{display:block;margin-top:8px;font-size:11px;color:var(--mut)}
+.stat.yt{background:none;border:0;box-shadow:none;padding:0}
+.stat.yt .ytcard{box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .banner{position:relative;display:flex;margin-top:30px;background:var(--card);border:1px solid var(--line);text-decoration:none;overflow:hidden;transition:box-shadow .3s}
 .banner:hover{box-shadow:0 10px 26px #0002}
 .bl{flex:none;width:150px;background:var(--yellow);color:#111;display:grid;place-items:center;font-size:44px;overflow:hidden}
@@ -708,16 +710,39 @@ body.lbopen{overflow:hidden}
     <div class="wrap">
       <div class="sh rv"><i></i><h2 class="en">Stats<small>YouTube視聴者の伸び</small></h2></div>
       <div class="stats" data-stagger>
-        <div class="stat rv">
-          <h3>現在のチャンネル登録者数<span class="live en">LIVE</span></h3>
-          <div class="frame"><iframe src="https://tube-scope.com/embed/counter/iroiroch-h5?theme=light" width="320" height="180" frameborder="0" scrolling="no" loading="lazy" title="色々ちゃんねる live subscriber count"></iframe></div>
-          <small><a href="https://tube-scope.com/live-counter/iroiroch-h5" target="_blank" rel="noopener">色々ちゃんねる live subscriber count</a> by TubeScope</small>
+        <div class="stat yt rv">
+          <div class="ytcard" style="width:260px;height:260px;box-sizing:border-box;background:#fff;color:#111827;padding:18px;border:1px solid #e5e7eb;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;font-family:sans-serif;margin:0 auto">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="display:flex;align-items:center;gap:8px"><span style="width:4px;height:16px;background:#ef4444;border-radius:2px;display:inline-block"></span><span style="font-size:14px;font-weight:700">チャンネル登録者数</span></div>
+              <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#16a34a;font-weight:700"><span style="width:7px;height:7px;background:#22c55e;border-radius:50%;display:inline-block"></span>LIVE</span>
+            </div>
+            <div style="text-align:center"><div id="yt-official-subs" style="font-size:32px;font-weight:800;letter-spacing:-.5px">読み込み中...</div><div style="font-size:11px;color:#6b7280;margin-top:6px;letter-spacing:.1em">SUBSCRIBERS</div></div>
+            <div></div>
+          </div>
         </div>
-        <div class="stat rv">
-          <h3>合計視聴回数<span class="live en">LIVE</span></h3>
-          <div class="frame"><iframe src="https://tube-scope.com/embed/counter/iroiroch-h5?theme=light&amp;metric=views" width="320" height="180" frameborder="0" scrolling="no" loading="lazy" title="色々ちゃんねる live view count"></iframe></div>
-          <small><a href="https://tube-scope.com/live-counter/iroiroch-h5" target="_blank" rel="noopener">色々ちゃんねる live view count</a> by TubeScope</small>
+        <div class="stat yt rv">
+          <div class="ytcard" style="width:260px;height:260px;box-sizing:border-box;background:#fff;color:#111827;padding:18px;border:1px solid #e5e7eb;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;font-family:sans-serif;margin:0 auto">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="display:flex;align-items:center;gap:8px"><span style="width:4px;height:16px;background:#ef4444;border-radius:2px;display:inline-block"></span><span style="font-size:14px;font-weight:700">合計視聴回数</span></div>
+              <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#16a34a;font-weight:700"><span style="width:7px;height:7px;background:#22c55e;border-radius:50%;display:inline-block"></span>LIVE</span>
+            </div>
+            <div style="text-align:center"><div id="yt-official-views" style="font-size:30px;font-weight:800;letter-spacing:-.5px">読み込み中...</div><div style="font-size:11px;color:#6b7280;margin-top:6px;letter-spacing:.1em">TOTAL VIEWS</div></div>
+            <div></div>
+          </div>
         </div>
+        <script>
+(function(){
+  var K="AIzaSyC8j2mATDJEgSGBrvkQLsgxoNK-Fmhh7Zg",C="UClRd5CpraQVtaOx4LaBoEbQ";
+  var url="https://"+"www."+"googleapis."+"com"+"/youtube/v3/channels?part=statistics&id="+C+"&key="+K;
+  var subs=document.getElementById("yt-official-subs"),views=document.getElementById("yt-official-views");
+  fetch(url).then(function(r){return r.json()}).then(function(d){
+    if(d.items&&d.items.length){var st=d.items[0].statistics;
+      subs.textContent=Number(st.subscriberCount).toLocaleString();
+      views.textContent=Number(st.viewCount).toLocaleString();}
+    else{subs.textContent=views.textContent="取得エラー"}
+  }).catch(function(){subs.textContent=views.textContent="通信エラー"});
+})();
+</script>
       </div>
       <a class="banner rv" href="https://www.youtube.com/@iroiroch-h5" target="_blank" rel="me noopener">
         <div class="bl"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKqtrg3nlzNTCcyWN1_qGqXJSk5Va2VMeOPW7A9AZYFUDlHC5PoUWVmHI&amp;s=10" alt="🎉" data-fb="🎉" referrerpolicy="no-referrer" onerror="this.replaceWith(this.dataset.fb)"></div>
@@ -741,7 +766,7 @@ body.lbopen{overflow:hidden}
               </div>
             </div>
           </div>
-          <a class="more" href="https://www.youtube.com/@iroiroch-h5/shorts" target="_blank" rel="noopener">YouTubeでショートをもっと見る ›</a>
+          <a class="more" href="https://www.youtube.com/watch?v=rqOvZK2nqIo" target="_blank" rel="noopener">YouTubeで見る ›</a>
         </div>
         <div class="vcard rv">
           <div class="vh"><span class="new en">YouTube</span>バナナ</div>
@@ -843,7 +868,7 @@ body.lbopen{overflow:hidden}
       <div class="sh rv"><i></i><h2 class="en">FAQ<small>よくある質問</small></h2></div>
       <details class="rv"><summary>どこで活動していますか？</summary><p>YouTube・TikTok・X・Instagramで活動しています。各リンクは「Other Links」にまとめています。</p></details>
       <details class="rv"><summary>チャンネル登録はどこからできますか？</summary><p>ページ内の「チャンネル登録」ボタンや、右下のボタンから登録ページに移動できます。</p></details>
-      <details class="rv"><summary>登録者数や再生回数はリアルタイムですか？</summary><p>「Stats」の数字は、TubeScopeのライブカウンターを表示しています。</p></details>
+      <details class="rv"><summary>登録者数や再生回数はリアルタイムですか？</summary><p>「Stats」の数字は、YouTube公式のデータ（YouTube Data API）を使ったライブカウンターを表示しています。</p></details>
       <details class="rv"><summary>お問い合わせはどうすればいいですか？</summary><p>ページ下の「お問い合わせ」から、メール（iroiroch.mail@gmail.com）でご連絡ください。</p></details>
       <div class="share rv"><button class="sharebtn" id="share" type="button" aria-haspopup="true">このサイトをシェア</button>
         </div>
@@ -884,7 +909,7 @@ body.lbopen{overflow:hidden}
       <a class="logo en" href="#profile"><img src="https://raw.githubusercontent.com/ishiinopasokon8610-afk/image-list/main/images/Gemini_Generated_Image_qy03ngqy03ngqy03.jpg" alt="iroiroch" onerror="this.outerHTML='<b>iroiro</b>ch'"></a>
       <nav class="fnav en"><a href="#profile">PROFILE</a><a href="#highlights">HIGHLIGHTS</a><a href="#stats">STATS</a><a href="#videos">VIDEOS</a><a href="#sns">SNS</a><a href="#topics">TOPICS</a><a href="#gallery">GALLERY</a><a href="#links">LINKS</a><a href="#faq">FAQ</a><a class="hi" href="#info">INFO</a><a href="#contact">CONTACT</a></nav>
     </div>
-    <div class="copy">© 2026 色々ちゃんねる. All rights reserved. / Counters by TubeScope</div>
+    <div class="copy">© 2026 色々ちゃんねる. All rights reserved.</div>
   </div>
 </footer>
 
